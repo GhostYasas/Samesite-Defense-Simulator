@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attacker Dashboard</title>
+    <style>
+        body { font-family: 'Courier New', monospace; background-color: #000; color: #0f0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; border: 1px solid #0f0; padding: 20px; }
+        .victim-info { background-color: #111; padding: 10px; margin: 10px 0; border-left: 3px solid #f00; }
+        h1 { text-align: center; color: #f00; text-shadow: 0 0 5px #f00; }
+        .log { height: 200px; overflow-y: scroll; background-color: #111; padding: 10px; border: 1px solid #0f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>[ SESSION HIJACKING CONTROL PANEL ]</h1>
+        <div id="victim-profile">
+            <h2>Waiting for victim...</h2>
+        </div>
+        <div class="log" id="log-window">
+            <div>System online. Awaiting connection...</div>
+        </div>
+    </div>
+
+    <script>
+        // Connect to your server to get live updates
+        const eventSource = new EventSource('/events');
+        
+        eventSource.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            updateDashboard(data);
+        };
+
+        function updateDashboard(data) {
+            // Update the victim profile
+            const profile = document.getElementById('victim-profile');
+            profile.innerHTML = `
+                <h2>VICTIM ACQUIRED</h2>
+                <!-- Find this section in dashboard.html -->
+<div class="victim-info">
+    <strong>Device:</strong> ${data.userAgent}<br>
+    <strong>Language:</strong> ${data.language}<br>
+    <strong>Platform:</strong> ${data.platform}<br>
+    <!-- ADD THIS LINE -->
+    <strong>Security Status:</strong> ${data.securityStatus}<br>
+    <strong>Status:</strong> <span style="color: #f00;">COMPROMISED</span>
+</div>
+            `;
+
+            // Add to the log
+            const log = document.getElementById('log-window');
+            log.innerHTML += `<div>[${new Date().toLocaleTimeString()}] Data received from ${data.platform}.</div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+    </script>
+</body>
+</html>
